@@ -1,0 +1,8 @@
+total revenue by region
+top 3 products by revenue
+average units where region is East
+percentage of revenue by region
+count by channel
+how many distinct products where region is West
+total revenue where channel is online
+show rows where units greater than 10
