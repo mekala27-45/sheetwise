@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Sheetwise | Trace a number</title><link rel="icon" href="data:,"><style>/* CSS */</style></head>
+<body>
+<header><h1><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="M1 1H35V35H1Z" fill="#beff6a"/><path d="M9 1V35M21 1V35M1 12H35M1 24H35" stroke="#083e31" stroke-width="2"/><path d="M22 13H34V23H22Z" fill="white"/></svg>Sheetwise</h1>
+<span id="filename"></span><div class="tools"><button id="help">Help</button><button id="reset">Example</button><button id="open">Open CSV</button><input type="file" id="file" accept=".csv,.tsv" hidden></div></header>
+<main>
+<form id="ask"><b aria-hidden="true">ƒx</b><input id="query" aria-label="Question about the sheet" maxlength="180" autocomplete="off" placeholder="Ask a question or use the column controls"><button class="primary">Calculate ↵</button></form>
+<div class="controls">
+<label>Calculate<select id="op"><option value="sum">Sum</option><option value="mean">Average</option><option value="count">Count rows</option><option value="share">% of total</option></select></label>
+<label>Values<select id="metric"></select></label><label>Group by<select id="group"></select></label>
+<span class="divider"></span><label>Filter<select id="where"></select></label><label>Equals<select id="equal"></select></label>
+<button id="undo" disabled>↶ Undo edit</button>
+</div>
+<p id="error" role="alert" hidden></p>
+<div class="workspace">
+<section class="source" aria-label="Workbook">
+  <div class="line"><strong id="cell"></strong><input aria-label="Selected cell value" id="edit" maxlength="4096"><button id="apply">Apply edit</button></div>
+  <div class="grid" id="grid" tabindex="0" role="region" aria-label="Source spreadsheet">
+    <table><thead id="columns"></thead><tbody id="body"></tbody></table>
+  </div>
+  <div class="foot"><span id="size"></span><button id="prev" aria-label="Previous page">‹</button>
+    <span id="page"></span><button id="next" aria-label="Next page">›</button></div>
+</section>
+<aside aria-label="Results"><div class="rail"><h2>Results</h2><span id="verified" role="status"></span></div>
+<p id="caption"></p>
+<div id="results"></div>
+<div class="trace"><div class="rail"><h3>Source cells</h3><button id="focus">Show only</button></div>
+<p id="proof"></p><div id="coords"></div></div>
+<details id="details"><summary>Query &amp; verification</summary><p>Equivalent SQL for a typed sheet with a source row index. This browser uses local JavaScript. Filter values are bound separately.</p><pre id="sql"></pre><p id="audit"></p></details>
+<div class="exports"><button id="download">Results CSV ↓</button><button id="receipt">Audit JSON ↓</button></div>
+</aside>
+</div>
+<div class="bottom"><span id="message" aria-live="polite"></span><span>Local session · No uploads</span></div>
+</main>
+<dialog id="guide"><h2>Trace a number</h2>
+<p>Choose a result to highlight its source rows. Select a cell address to jump to the value. Use arrow keys to move in the sheet, Enter to edit and Escape to return to the result.</p>
+<p>Use Apply edit to recalculate in memory. Your original file stays unchanged. Undo restores the last edit. Results CSV and Audit JSON export the current analysis.</p>
+<h3>Try these on the example</h3><div id="examples"></div>
+<p>For a custom sheet, use the column controls. Numeric columns require signed decimals with at most nine digits before the decimal point and two after. Blank or mixed columns remain available for grouping and counts. Shares require positive totals and nonnegative entries.</p>
+<p>Load UTF-8 CSV or TSV with distinct headers, up to 2 MB, 10,000 records and 30 columns. Spreadsheet row numbers count logical records, starting at 2. The largest 100 groups appear, with ties in first-row order. Click Calculate to run a typed question.</p>
+<form method="dialog"><button class="primary">Back to sheet</button></form></dialog>
+<script>/* JS */</script></body></html>
