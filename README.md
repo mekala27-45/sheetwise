@@ -12,7 +12,9 @@ audit: the query is governed by an allowlist before it runs, the result
 is checked by a second implementation, and the audit log keeps hashes
 and counts without keeping the data.
 
-Live demo: https://mekala27-45.github.io/sheetwise/
+[Open the workbook](https://mekala27-45.github.io/sheetwise/) or download [docs/index.html](docs/index.html) for offline use. Click a result to trace it to source cells. Import a CSV, change a value, and compare the recalculated total with an independent check.
+
+The [browser workbook](workbook/README.md) runs a bounded set of questions locally in JavaScript. It shows equivalent SQL for inspection. The Python interface below runs DuckDB.
 
 ## What it does
 
