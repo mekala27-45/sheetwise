@@ -8,7 +8,7 @@ import {pathToFileURL} from 'node:url';
 
 const source=readFileSync(new URL('../docs/index.html',import.meta.url),'utf8');
 const escaped=source.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
-function exercise() {
+async function exercise() {
   const doc=document.querySelector('iframe').contentDocument;
   const get=id=>doc.getElementById(id);
   const check=(ok,reason)=>{ if(!ok) throw Error(reason); };
@@ -31,6 +31,30 @@ function exercise() {
   check(get('download').disabled && !get('error').hidden && !get('coords').children.length,'refusal');
   get('reset').click();
   check(get('error').hidden && get('results').children.length===4,'reset');
+
+  const win=doc.defaultView;
+  const transfer=new win.DataTransfer();
+  const csv='Sales team,Net revenue\n'+'North & West,10\n'.repeat(60);
+  transfer.items.add(new win.File([csv],'teams.csv',{type:'text/csv'}));
+  get('file').files=transfer.files;
+  await get('file').onchange({target:get('file')});
+  check(get('filename').textContent==='teams.csv','open custom sheet');
+  get('where').value='0';
+  get('where').dispatchEvent(new win.Event('change'));
+  get('ask').requestSubmit();
+  check(get('error').hidden && get('results').textContent.includes('600'),'calculate picker labels');
+  check(get('equal').value==='North & West','retain filter value');
+
+  get('cell-A2').click();
+  get('coords').lastChild.click();
+  const next=get('coords').children[50];
+  check(next.textContent==='B52','expanded addresses stay on the measure');
+  next.click();
+  check(get('cell').textContent==='B52' && get('edit').value==='10','jump to expanded address');
+  get('query').value='count by missing';
+  get('query').dispatchEvent(new win.Event('input'));
+  get('ask').requestSubmit();
+  check(!get('error').hidden && get('download').disabled,'edited question does not use picker plan');
   check(!doc.defaultView.performance.getEntriesByType('resource').some(r=>r.name.startsWith('http')),'remote resource');
   check(fits(),'horizontal overflow');
 }
@@ -41,9 +65,9 @@ for(const width of [360,1360]) {
       const page=join(dir,'exercise.html');
       writeFileSync(page,'<!doctype html><meta charset="utf-8"><output id="result">waiting</output>'+
         '<iframe height="920" width="'+width+'" srcdoc="'+escaped+'"></iframe><script>'+
-        exercise.toString()+';window.onload=()=>{try{exercise();document.querySelector("output").textContent="passed"}'+
+        exercise.toString()+';window.onload=async()=>{try{await exercise();document.querySelector("output").textContent="passed"}'+
         'catch(e){document.querySelector("output").textContent=e.message}}</script>');
-      const dom=execFileSync('google-chrome',['--headless','--disable-background-networking',
+      const dom=execFileSync('google-chrome',['--headless','--disable-background-networking','--virtual-time-budget=3000',
         '--user-data-dir='+join(dir,'profile'),'--dump-dom',pathToFileURL(page).href],
         {encoding:'utf8',timeout:45000,maxBuffer:4_000_000});
       assert.equal(dom.match(/<output id="result">([^<]*)<\/output>/)?.[1],'passed',dom.slice(0,250));

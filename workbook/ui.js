@@ -4,6 +4,7 @@ const display=value=>value.toLocaleString('en-US',{maximumFractionDigits:2});
 const address=(row,col)=>letter(col)+row;
 const pageSize=40;
 let sheet,plan,out,numbers,active,selected,page,only,hash,historyStack=[],loading=0,version=0;
+let controlQuestion=null;
 function message(text){ $('message').textContent=text; }
 function fail(err) {
   $('error').hidden=!err;
@@ -119,7 +120,7 @@ function showResult(index,focus=false) {
   $('coords').replaceChildren();
   const renderPage=(offset=0)=>{
     for(const r of a.rows.slice(offset,offset+50)) {
-      const b=make('button',address(r,selected.col));
+      const b=make('button',address(r,measureColumn()));
       b.onclick=()=>jump(r,measureColumn());
       $('coords').append(b);
     }
@@ -151,6 +152,7 @@ async function audit(id) {
 }
 function run(next,update=true) {
   clearResults();
+  controlQuestion=null;
   fail();
   try {
     const p=next();
@@ -159,7 +161,10 @@ function run(next,update=true) {
     plan=p;
     out=result;
     sync();
-    if(update) $('query').value=textPlan();
+    if(update) {
+      $('query').value=textPlan();
+      controlQuestion=$('query').value;
+    }
     $('verified').textContent='✓ Recomputed';
     $('caption').textContent=out.records+' rows · '+out.answers.length+' of '+out.groups+' groups. Select a result to trace it.';
     const peak=Math.max(1,...out.answers.map(a=>Math.abs(a.result)));
@@ -219,8 +224,14 @@ function download(text,name,type) {
   a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
-$('ask').onsubmit=e=>{e.preventDefault();run(()=>question($('query').value,sheet),false);};
-$('query').oninput=()=>{clearResults();grid();message('Press Calculate to run the edited question.');};
+$('ask').onsubmit=e=>{
+  e.preventDefault();
+  // Picker labels can contain spaces and punctuation outside the typed grammar.
+  const text=$('query').value;
+  const unchanged=text===controlQuestion;
+  run(()=>unchanged ? plan : question(text,sheet),unchanged);
+};
+$('query').oninput=()=>{controlQuestion=null;clearResults();grid();message('Press Calculate to run the edited question.');};
 for(const id of ['op','metric','group','where','equal']) $(id).onchange=()=>{
   const where=+$('where').value;
   const metric=$('metric').value===''?numbers[0]??-1:+$('metric').value;
@@ -252,7 +263,7 @@ $('receipt').onclick=()=>{
 $('help').onclick=()=>$('guide').showModal();
 for(const text of ['total revenue by region','top 3 products by revenue','count by channel','average units where region is East','percentage of revenue by region']) {
   const b=make('button',text);
-  b.onclick=()=>{ $('guide').close();$('query').value=text;$('ask').requestSubmit(); };
+  b.onclick=()=>{ $('guide').close();controlQuestion=null;$('query').value=text;$('ask').requestSubmit(); };
   $('examples').append(b);
 }
 function replaceOK(){ return !historyStack.length || confirm('Replace the edited workbook?'); }
