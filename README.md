@@ -12,6 +12,8 @@ audit: the query is governed by an allowlist before it runs, the result
 is checked by a second implementation, and the audit log keeps hashes
 and counts without keeping the data.
 
+Live demo: https://mekala27-45.github.io/sheetwise/
+
 ## What it does
 
 - CSV and TSV ingestion with type inference, null handling, duplicate
