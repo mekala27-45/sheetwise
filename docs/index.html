@@ -90,7 +90,7 @@ footer a{font-weight:700}
   <div class="wrap">
     <span class="eyebrow">Live demo</span>
     <h1>sheetwise</h1>
-    <p class="lede">Spreadsheet answers you can audit. Every answer carries the governed SQL that ran, row level evidence, and a verification verdict. Unsafe questions are refused, never guessed.</p>
+    <p class="lede">Explore how Sheetwise answers spreadsheet questions. Compare a regional breakdown with the SQL behind it, or try a question the planner refuses.</p>
     <div class="badges">
       <span class="badge">Python with DuckDB</span>
       <span class="badge">Allowlist SQL guardrails</span>
@@ -111,7 +111,7 @@ footer a{font-weight:700}
   <div class="grid">
     <section class="card" aria-labelledby="ask-h">
       <h2 id="ask-h">Ask the sample sheet</h2>
-      <p class="sub">Pick a preset or type a question. The demo runs the same governed flow on the sample sales sheet.</p>
+      <p class="sub">Choose a preset or type one of its questions. This browser demo groups 24 rows in JavaScript. The SQL and guardrail checks illustrate the Python engine.</p>
       <div class="presets" role="group" aria-label="Preset questions">
         <button type="button" data-q="region" aria-pressed="true">Total revenue by region</button>
         <button type="button" data-q="product" aria-pressed="false">Top products by revenue</button>
@@ -126,7 +126,7 @@ footer a{font-weight:700}
         <button type="submit">Ask</button>
       </form>
       <div aria-live="polite">
-        <p style="margin:20px 0 0"><span class="verdict ok" id="verdict">Verified answer</span></p>
+        <p style="margin:20px 0 0"><span class="verdict ok" id="verdict">Sample result</span></p>
         <p class="answer" id="answer"></p>
         <div class="chart" id="chart" aria-label="Result chart"></div>
         <div id="table-wrap"></div>
@@ -136,16 +136,16 @@ footer a{font-weight:700}
     <div style="display:grid;gap:20px;align-content:start">
       <section class="card" aria-labelledby="sql-h">
         <h2 id="sql-h">Governed SQL</h2>
-        <p class="sub">One read only statement, allowlist checked before it runs.</p>
+        <p class="sub">Example plan for the selected question. No SQL runs in this page.</p>
         <p class="sql" id="sql"></p>
         <div class="meta">
           <div><b>Evidence rows</b><span id="evidence"></span></div>
-          <div><b>Audit hash</b><span id="hash"></span></div>
+          <div><b>Example ID</b><span id="hash"></span></div>
         </div>
       </section>
       <section class="card" aria-labelledby="guard-h">
         <h2 id="guard-h">Guardrail checks</h2>
-        <p class="sub">Every plan passes the same gate, whoever produced it.</p>
+        <p class="sub">Checks performed by the Python engine for this example.</p>
         <ul class="checks" id="checks"></ul>
       </section>
     </div>
@@ -189,14 +189,15 @@ var CASES={
 region:{q:"total revenue by region",sql:'SELECT "region", SUM("revenue") AS "sum revenue"\nFROM "sheet" GROUP BY "region"\nORDER BY 2 DESC LIMIT 100',data:function(){return groupSum(0);},fmt:function(v){return "$"+v.toLocaleString();},unit:"revenue",answer:function(d){return d[0].name+" leads with $"+d[0].value.toLocaleString()+" of revenue. "+d.length+" groups returned from 24 contributing rows.";}},
 product:{q:"top 3 products by revenue",sql:'SELECT "product", SUM("revenue") AS "sum revenue"\nFROM "sheet" GROUP BY "product"\nORDER BY 2 DESC LIMIT 3',data:function(){return groupSum(1).slice(0,3);},fmt:function(v){return "$"+v.toLocaleString();},unit:"revenue",answer:function(d){return d[0].name+" is the top product at $"+d[0].value.toLocaleString()+", ahead of "+d[1].name+" and "+d[2].name+".";}},
 channel:{q:"count by channel",sql:'SELECT "channel", COUNT(*) AS "row count"\nFROM "sheet" GROUP BY "channel"\nORDER BY 2 DESC LIMIT 100',data:function(){return groupCount(2);},fmt:function(v){return v+" orders";},unit:"orders",answer:function(d){return d[0].name+" carries "+d[0].value+" of 24 orders. "+d[1].name+" carries the remaining "+d[1].value+".";}},
-share:{q:"percentage of revenue by region",sql:'SELECT "region", SUM("revenue") AS "sum revenue",\n  SUM("revenue") * 100.0 / SUM(SUM("revenue")) OVER ()\n  AS "share percent" FROM "sheet"\nGROUP BY "region" ORDER BY 2 DESC LIMIT 100',data:function(){var t=3520;return groupSum(0).map(function(d){return{name:d.name,value:Math.round(d.value/t*1000)/10};});},fmt:function(v){return v.toFixed(1)+"%";},unit:"share",answer:function(d){return d[0].name+" holds "+d[0].value.toFixed(1)+"% of all revenue, the largest regional share.";}},
+share:{q:"percentage of revenue by region",sql:'SELECT "region", SUM("revenue") AS "sum revenue",\n  SUM("revenue") * 100.0 / SUM(SUM("revenue")) OVER ()\n  AS "share percent" FROM "sheet"\nGROUP BY "region" ORDER BY 2 DESC LIMIT 100',data:function(){var t=ROWS.reduce(function(sum,row){return sum+row[3];},0);return groupSum(0).map(function(d){return{name:d.name,value:Math.round(d.value/t*1000)/10};});},fmt:function(v){return v.toFixed(1)+"%";},unit:"share",answer:function(d){return d[0].name+" holds "+d[0].value.toFixed(1)+"% of all revenue, the largest regional share.";}},
 unsafe:{q:"SELECT * FROM read_csv('/etc/passwd')",refused:true,reason:"Blocked by guardrails. External file reads are outside the allowlist, so nothing ran and no data left the sheet.",sql:"-- refused before execution\n-- rule: external reads are not allowlisted"},
 forecast:{q:"forecast revenue next quarter",refused:true,reason:"Refused as unsupported. The planner answers questions about the sheet in front of it and does not guess beyond the data.",sql:"-- refused before execution\n-- rule: unsupported question family"}
 };
+CASES.unknown={q:"unsupported",refused:true,reason:"This sample only supports the listed questions. Pick a preset to see the matching result.",sql:"-- no matching example"};
 var PASS=[["Single SELECT","One read only statement, no writes, no stacked queries."],
 ["Allowlist clean","Functions and the sheet table only. No joins, no external reads."],
 ["Caps enforced","Row cap with LIMIT clamping and a scan cost ceiling."],
-["Verified twice","Engine result matches independent recomputation."]];
+["Independent check","Engine result matches independent recomputation."]];
 var BLOCK=[["Gate stopped the plan","The check failed before execution, so no query ran."],
 ["Reason returned","Refusals explain the rule instead of guessing an answer."],
 ["Audit recorded","Hash, intent, and verdict stored. No raw text kept."]];
@@ -207,17 +208,18 @@ function render(key){
   var verdict=document.getElementById("verdict"),answer=document.getElementById("answer"),
       chart=document.getElementById("chart"),tw=document.getElementById("table-wrap"),
       sql=document.getElementById("sql"),checks=document.getElementById("checks");
-  document.getElementById("hash").textContent=hash(c.q);
+  document.getElementById("hash").textContent=key==="unknown"?"None":hash(c.q);
   sql.innerHTML=esc(c.sql).replace(/\b(SELECT|FROM|GROUP BY|ORDER BY|LIMIT|SUM|COUNT|AS|DESC)\b/g,'<span class="kw">$1</span>');
   if(c.refused){
     verdict.className="verdict no";verdict.textContent="Refused with reason";
     answer.textContent=c.reason;chart.innerHTML="";tw.innerHTML="";
     document.getElementById("evidence").textContent="0 rows read";
+    if(key==="unknown"){checks.textContent="No plan selected. No checks were run.";return;}
     checks.innerHTML=BLOCK.map(function(x,i){return '<li class="'+(i===0?"block":"")+'"><span class="dot">'+(i===0?"!":"✓")+"</span><div><b>"+x[0]+"</b><span>"+x[1]+"</span></div></li>";}).join("");
     return;
   }
   var data=c.data(),max=data[0].value;
-  verdict.className="verdict ok";verdict.textContent="Verified answer";
+  verdict.className="verdict ok";verdict.textContent="Sample result";
   answer.textContent=c.answer(data);
   chart.innerHTML=data.map(function(d){
     return '<div class="row"><span class="name">'+d.name+'</span><div class="track"><div class="bar" data-w="'+(d.value/max*100)+'"></div></div><span class="val">'+c.fmt(d.value)+"</span></div>";
@@ -231,17 +233,21 @@ function render(key){
   checks.innerHTML=PASS.map(function(x){return '<li><span class="dot">✓</span><div><b>'+x[0]+"</b><span>"+x[1]+"</span></div></li>";}).join("");
 }
 document.querySelectorAll(".presets button").forEach(function(b){
-  b.addEventListener("click",function(){render(b.dataset.q);});
+  b.addEventListener("click",function(){
+    document.getElementById("q").value=b.textContent;
+    render(b.dataset.q);
+  });
 });
 document.getElementById("ask-form").addEventListener("submit",function(e){
   e.preventDefault();
-  var q=document.getElementById("q").value.toLowerCase();
-  if(/read_csv|passwd|drop|delete|insert|update/.test(q)){render("unsafe");}
-  else if(/forecast|predict|next quarter|future/.test(q)){render("forecast");}
-  else if(/product/.test(q)){render("product");}
-  else if(/channel|online|retail/.test(q)){render("channel");}
-  else if(/percent|share/.test(q)){render("share");}
-  else{render("region");}
+  function normalize(s){return s.trim().toLowerCase().replace(/\?$/, "").replace(/\s+/g," ");}
+  var q=normalize(document.getElementById("q").value),key="unknown";
+  document.querySelectorAll(".presets button").forEach(function(b){
+    if(q===normalize(b.textContent)||q===normalize(CASES[b.dataset.q].q))key=b.dataset.q;
+  });
+  if(/read_csv|passwd|\b(drop|delete|insert|update)\b/.test(q))key="unsafe";
+  else if(/forecast|predict|next quarter|future/.test(q))key="forecast";
+  render(key);
 });
 render("region");
 </script>
