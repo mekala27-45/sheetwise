@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sheetwise live demo</title>
+<meta name="description" content="Governed spreadsheet answers with SQL, evidence, verification, and refusal.">
+<style>
+:root{--ink:#0b2420;--muted:#4c6660;--teal:#0f766e;--emerald:#10b981;--lime:#a3e635;--amber:#f59e0b;--coral:#fb7185;--card:#ffffff;--line:#d9e8e2;--soft:#eef7f3;--radius:20px;--shadow:0 18px 45px rgba(6,60,50,.14)}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:linear-gradient(180deg,#e7f5ee 0,#f7fbf8 420px,#f7fbf8 100%);line-height:1.55}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:8px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(125deg,#04231d 0%,#065f46 45%,#0f766e 72%,#65a30d 115%);color:#ecfdf5;padding:56px 20px 84px}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(2px);opacity:.5;animation:float 9s ease-in-out infinite}
+.hero::before{width:340px;height:340px;background:radial-gradient(circle at 35% 35%,rgba(163,230,53,.85),rgba(163,230,53,0) 70%);top:-140px;right:-60px}
+.hero::after{width:260px;height:260px;background:radial-gradient(circle at 35% 35%,rgba(45,212,191,.8),rgba(45,212,191,0) 70%);bottom:-150px;left:8%;animation-delay:-4s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(18px)}}
+.wrap{max-width:1080px;margin:0 auto;position:relative;z-index:1;padding:0 20px}
+.hero .wrap{padding:0}
+.eyebrow{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);padding:5px 14px;border-radius:999px;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+h1{font-size:clamp(2.6rem,7vw,4.4rem);margin:16px 0 8px;letter-spacing:-.02em;line-height:1.05}
+.lede{font-size:clamp(1.05rem,2.6vw,1.35rem);max-width:640px;margin:0;color:#d1fae5}
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.badge{background:rgba(4,35,29,.45);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 14px;font-size:.88rem;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:-52px auto 8px;position:relative;z-index:2}
+@media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;border-top:5px solid var(--emerald);transition:transform .25s ease}
+.stat:hover{transform:translateY(-4px)}
+.stat:nth-child(2){border-top-color:var(--lime)}
+.stat:nth-child(3){border-top-color:var(--amber)}
+.stat:nth-child(4){border-top-color:var(--teal)}
+.stat b{display:block;font-size:1.9rem;line-height:1.1}
+.stat span{color:var(--muted);font-size:.92rem}
+.grid{display:grid;gap:20px;margin:28px auto}
+@media(min-width:900px){.grid{grid-template-columns:1.15fr .85fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 10px 30px rgba(6,60,50,.08);padding:26px}
+.card h2{margin:0 0 6px;font-size:1.35rem}
+.card p.sub{margin:0 0 18px;color:var(--muted)}
+.presets{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+button{font:inherit;cursor:pointer;border-radius:999px;border:2px solid var(--teal);background:#fff;color:var(--teal);padding:9px 18px;font-weight:700;transition:all .2s ease}
+button:hover{background:var(--soft);transform:translateY(-2px)}
+button:active{transform:translateY(0) scale(.98)}
+button[aria-pressed="true"]{background:linear-gradient(120deg,var(--teal),var(--emerald));color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(15,118,110,.35)}
+button.danger{border-color:var(--coral);color:#be123c}
+button.danger[aria-pressed="true"]{background:linear-gradient(120deg,#e11d48,#fb7185);color:#fff}
+.ask{display:flex;gap:10px;flex-wrap:wrap}
+.ask input{flex:1 1 240px;font:inherit;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:#fbfefc}
+.ask input:focus{border-color:var(--emerald);outline:none;box-shadow:0 0 0 4px rgba(16,185,129,.18)}
+.ask button{background:linear-gradient(120deg,var(--teal),var(--emerald));color:#fff;border-color:transparent;padding:12px 26px}
+.verdict{display:inline-flex;align-items:center;gap:8px;font-weight:800;border-radius:999px;padding:6px 16px;font-size:.92rem}
+.verdict.ok{background:#dcfce7;color:#166534}
+.verdict.no{background:#ffe4e6;color:#9f1239}
+.answer{font-size:1.12rem;margin:14px 0 4px}
+.chart{margin:20px 0 6px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:86px 1fr 76px;align-items:center;gap:12px;font-size:.95rem}
+.row .name{font-weight:700;text-align:right}
+.track{background:var(--soft);border-radius:999px;height:26px;overflow:hidden}
+.bar{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--emerald),var(--lime));transition:width .9s cubic-bezier(.22,1,.36,1)}
+.row .val{font-variant-numeric:tabular-nums;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:.95rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.06em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.sql{background:#04231d;color:#a7f3d0;border-radius:16px;padding:18px 20px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9rem;overflow-x:auto;white-space:pre-wrap;word-break:break-word;margin:0}
+.sql .kw{color:#fde68a;font-weight:700}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.checks li{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-radius:14px;padding:13px 16px}
+.checks .dot{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--emerald);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.85rem;margin-top:1px}
+.checks li.block .dot{background:#e11d48}
+.checks b{display:block}
+.checks span{color:var(--muted);font-size:.93rem}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.meta div{background:#fbfefc;border:1px dashed var(--line);border-radius:14px;padding:12px 16px}
+.meta b{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.meta span{font-variant-numeric:tabular-nums;word-break:break-all}
+.features{display:grid;gap:16px;margin:8px auto 40px}
+@media(min-width:760px){.features{grid-template-columns:repeat(3,1fr)}}
+.feature{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;transition:transform .25s ease,box-shadow .25s ease}
+.feature:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+.feature h3{margin:0 0 6px}
+.feature p{margin:0;color:var(--muted)}
+footer{padding:34px 20px 46px;text-align:center;color:var(--muted)}
+footer a{font-weight:700}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Live demo</span>
+    <h1>sheetwise</h1>
+    <p class="lede">Explore how Sheetwise answers spreadsheet questions. Compare a regional breakdown with the SQL behind it, or try a question the planner refuses.</p>
+    <div class="badges">
+      <span class="badge">Python with DuckDB</span>
+      <span class="badge">Allowlist SQL guardrails</span>
+      <span class="badge">Independent recomputation</span>
+      <span class="badge">Hash only audit trail</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stats" aria-label="Sample sheet summary">
+    <div class="stat"><b>24</b><span>sample order rows</span></div>
+    <div class="stat"><b>$3,520</b><span>total revenue in sheet</span></div>
+    <div class="stat"><b>45</b><span>automated tests</span></div>
+    <div class="stat"><b>1.000</b><span>evaluation exact match</span></div>
+  </section>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="ask-h">
+      <h2 id="ask-h">Ask the sample sheet</h2>
+      <p class="sub">Choose a preset or type one of its questions. This browser demo groups 24 rows in JavaScript. The SQL and guardrail checks illustrate the Python engine.</p>
+      <div class="presets" role="group" aria-label="Preset questions">
+        <button type="button" data-q="region" aria-pressed="true">Total revenue by region</button>
+        <button type="button" data-q="product" aria-pressed="false">Top products by revenue</button>
+        <button type="button" data-q="channel" aria-pressed="false">Count by channel</button>
+        <button type="button" data-q="share" aria-pressed="false">Revenue share by region</button>
+        <button type="button" data-q="unsafe" class="danger" aria-pressed="false">Read a system file</button>
+        <button type="button" data-q="forecast" class="danger" aria-pressed="false">Forecast next quarter</button>
+      </div>
+      <form class="ask" id="ask-form">
+        <label class="sr" for="q" style="position:absolute;left:-9999px">Your question</label>
+        <input id="q" type="text" placeholder="Try: total revenue by region" autocomplete="off">
+        <button type="submit">Ask</button>
+      </form>
+      <div aria-live="polite">
+        <p style="margin:20px 0 0"><span class="verdict ok" id="verdict">Sample result</span></p>
+        <p class="answer" id="answer"></p>
+        <div class="chart" id="chart" aria-label="Result chart"></div>
+        <div id="table-wrap"></div>
+      </div>
+    </section>
+
+    <div style="display:grid;gap:20px;align-content:start">
+      <section class="card" aria-labelledby="sql-h">
+        <h2 id="sql-h">Governed SQL</h2>
+        <p class="sub">Example plan for the selected question. No SQL runs in this page.</p>
+        <p class="sql" id="sql"></p>
+        <div class="meta">
+          <div><b>Evidence rows</b><span id="evidence"></span></div>
+          <div><b>Example ID</b><span id="hash"></span></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="guard-h">
+        <h2 id="guard-h">Guardrail checks</h2>
+        <p class="sub">Checks performed by the Python engine for this example.</p>
+        <ul class="checks" id="checks"></ul>
+      </section>
+    </div>
+  </div>
+
+  <section class="features" aria-label="How it works">
+    <div class="feature"><h3>Governed by allowlist</h3><p>Single SELECT only. Function allowlist, sheet table only, no joins, no external reads, row and scan caps enforced before execution.</p></div>
+    <div class="feature"><h3>Checked twice</h3><p>DuckDB runs the query on a hardened connection. Plain Python recomputes the same plan independently. Mismatch means no answer ships.</p></div>
+    <div class="feature"><h3>Audit without data</h3><p>The audit store keeps question and SQL hashes, intent, columns, and verdicts. Raw text and cell values are never stored.</p></div>
+  </section>
+</main>
+
+<footer>
+  Built by Ajay Mekala. Source and full documentation on
+  <a href="https://github.com/mekala27-45/sheetwise">GitHub</a>.
+</footer>
+
+<script>
+"use strict";
+var ROWS=[
+["West","Widget","online",100],["West","Gadget","retail",250],["East","Widget","online",80],
+["East","Gadget","retail",200],["North","Widget","online",120],["North","Sprocket","retail",90],
+["West","Sprocket","online",210],["East","Sprocket","retail",60],["South","Widget","online",60],
+["South","Gadget","retail",450],["West","Widget","online",40],["North","Gadget","retail",50],
+["East","Widget","online",110],["South","Sprocket","retail",150],["West","Gadget","online",300],
+["North","Widget","retail",90],["East","Gadget","online",150],["South","Widget","retail",70],
+["West","Sprocket","online",240],["North","Sprocket","retail",120],["East","Widget","online",50],
+["South","Gadget","retail",100],["West","Widget","online",130],["North","Gadget","retail",300]];
+function groupSum(idx){
+  var m={},order=[];
+  ROWS.forEach(function(r){if(!(r[idx] in m)){m[r[idx]]=0;order.push(r[idx]);}m[r[idx]]+=r[3];});
+  return order.map(function(k){return{name:k,value:m[k]};}).sort(function(a,b){return b.value-a.value;});
+}
+function groupCount(idx){
+  var m={},order=[];
+  ROWS.forEach(function(r){if(!(r[idx] in m)){m[r[idx]]=0;order.push(r[idx]);}m[r[idx]]+=1;});
+  return order.map(function(k){return{name:k,value:m[k]};}).sort(function(a,b){return b.value-a.value;});
+}
+function hash(s){var h=5381;for(var i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))>>>0;}return "q_"+h.toString(16).padStart(8,"0");}
+var CASES={
+region:{q:"total revenue by region",sql:'SELECT "region", SUM("revenue") AS "sum revenue"\nFROM "sheet" GROUP BY "region"\nORDER BY 2 DESC LIMIT 100',data:function(){return groupSum(0);},fmt:function(v){return "$"+v.toLocaleString();},unit:"revenue",answer:function(d){return d[0].name+" leads with $"+d[0].value.toLocaleString()+" of revenue. "+d.length+" groups returned from 24 contributing rows.";}},
+product:{q:"top 3 products by revenue",sql:'SELECT "product", SUM("revenue") AS "sum revenue"\nFROM "sheet" GROUP BY "product"\nORDER BY 2 DESC LIMIT 3',data:function(){return groupSum(1).slice(0,3);},fmt:function(v){return "$"+v.toLocaleString();},unit:"revenue",answer:function(d){return d[0].name+" is the top product at $"+d[0].value.toLocaleString()+", ahead of "+d[1].name+" and "+d[2].name+".";}},
+channel:{q:"count by channel",sql:'SELECT "channel", COUNT(*) AS "row count"\nFROM "sheet" GROUP BY "channel"\nORDER BY 2 DESC LIMIT 100',data:function(){return groupCount(2);},fmt:function(v){return v+" orders";},unit:"orders",answer:function(d){return d[0].name+" carries "+d[0].value+" of 24 orders. "+d[1].name+" carries the remaining "+d[1].value+".";}},
+share:{q:"percentage of revenue by region",sql:'SELECT "region", SUM("revenue") AS "sum revenue",\n  SUM("revenue") * 100.0 / SUM(SUM("revenue")) OVER ()\n  AS "share percent" FROM "sheet"\nGROUP BY "region" ORDER BY 2 DESC LIMIT 100',data:function(){var t=ROWS.reduce(function(sum,row){return sum+row[3];},0);return groupSum(0).map(function(d){return{name:d.name,value:Math.round(d.value/t*1000)/10};});},fmt:function(v){return v.toFixed(1)+"%";},unit:"share",answer:function(d){return d[0].name+" holds "+d[0].value.toFixed(1)+"% of all revenue, the largest regional share.";}},
+unsafe:{q:"SELECT * FROM read_csv('/etc/passwd')",refused:true,reason:"Blocked by guardrails. External file reads are outside the allowlist, so nothing ran and no data left the sheet.",sql:"-- refused before execution\n-- rule: external reads are not allowlisted"},
+forecast:{q:"forecast revenue next quarter",refused:true,reason:"Refused as unsupported. The planner answers questions about the sheet in front of it and does not guess beyond the data.",sql:"-- refused before execution\n-- rule: unsupported question family"}
+};
+CASES.unknown={q:"unsupported",refused:true,reason:"This sample only supports the listed questions. Pick a preset to see the matching result.",sql:"-- no matching example"};
+var PASS=[["Single SELECT","One read only statement, no writes, no stacked queries."],
+["Allowlist clean","Functions and the sheet table only. No joins, no external reads."],
+["Caps enforced","Row cap with LIMIT clamping and a scan cost ceiling."],
+["Independent check","Engine result matches independent recomputation."]];
+var BLOCK=[["Gate stopped the plan","The check failed before execution, so no query ran."],
+["Reason returned","Refusals explain the rule instead of guessing an answer."],
+["Audit recorded","Hash, intent, and verdict stored. No raw text kept."]];
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function render(key){
+  var c=CASES[key];
+  document.querySelectorAll(".presets button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.q===key?"true":"false");});
+  var verdict=document.getElementById("verdict"),answer=document.getElementById("answer"),
+      chart=document.getElementById("chart"),tw=document.getElementById("table-wrap"),
+      sql=document.getElementById("sql"),checks=document.getElementById("checks");
+  document.getElementById("hash").textContent=key==="unknown"?"None":hash(c.q);
+  sql.innerHTML=esc(c.sql).replace(/\b(SELECT|FROM|GROUP BY|ORDER BY|LIMIT|SUM|COUNT|AS|DESC)\b/g,'<span class="kw">$1</span>');
+  if(c.refused){
+    verdict.className="verdict no";verdict.textContent="Refused with reason";
+    answer.textContent=c.reason;chart.innerHTML="";tw.innerHTML="";
+    document.getElementById("evidence").textContent="0 rows read";
+    if(key==="unknown"){checks.textContent="No plan selected. No checks were run.";return;}
+    checks.innerHTML=BLOCK.map(function(x,i){return '<li class="'+(i===0?"block":"")+'"><span class="dot">'+(i===0?"!":"✓")+"</span><div><b>"+x[0]+"</b><span>"+x[1]+"</span></div></li>";}).join("");
+    return;
+  }
+  var data=c.data(),max=data[0].value;
+  verdict.className="verdict ok";verdict.textContent="Sample result";
+  answer.textContent=c.answer(data);
+  chart.innerHTML=data.map(function(d){
+    return '<div class="row"><span class="name">'+d.name+'</span><div class="track"><div class="bar" data-w="'+(d.value/max*100)+'"></div></div><span class="val">'+c.fmt(d.value)+"</span></div>";
+  }).join("");
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    chart.querySelectorAll(".bar").forEach(function(b){b.style.width=b.dataset.w+"%";});
+  });});
+  tw.innerHTML="<table><thead><tr><th>Group</th><th class='num'>"+c.unit+"</th></tr></thead><tbody>"+
+    data.map(function(d){return "<tr><td>"+d.name+"</td><td class='num'>"+c.fmt(d.value)+"</td></tr>";}).join("")+"</tbody></table>";
+  document.getElementById("evidence").textContent="24 contributing rows, lines 2 to 25";
+  checks.innerHTML=PASS.map(function(x){return '<li><span class="dot">✓</span><div><b>'+x[0]+"</b><span>"+x[1]+"</span></div></li>";}).join("");
+}
+document.querySelectorAll(".presets button").forEach(function(b){
+  b.addEventListener("click",function(){
+    document.getElementById("q").value=b.textContent;
+    render(b.dataset.q);
+  });
+});
+document.getElementById("ask-form").addEventListener("submit",function(e){
+  e.preventDefault();
+  function normalize(s){return s.trim().toLowerCase().replace(/\?$/, "").replace(/\s+/g," ");}
+  var q=normalize(document.getElementById("q").value),key="unknown";
+  document.querySelectorAll(".presets button").forEach(function(b){
+    if(q===normalize(b.textContent)||q===normalize(CASES[b.dataset.q].q))key=b.dataset.q;
+  });
+  if(/read_csv|passwd|\b(drop|delete|insert|update)\b/.test(q))key="unsafe";
+  else if(/forecast|predict|next quarter|future/.test(q))key="forecast";
+  render(key);
+});
+render("region");
+</script>
+</body>
+</html>
