@@ -5,6 +5,54 @@ const address=(row,col)=>letter(col)+row;
 const pageSize=40;
 let sheet,plan,out,numbers,active,selected,page,only,hash,historyStack=[],loading=0,version=0;
 let controlQuestion=null;
+let pinned=null;
+function planKey() {
+  const {op,metric,group,where,value,limit}=plan;
+  return JSON.stringify([op,op==='count'?null:metric,group,where,where<0?null:value,limit]);
+}
+function summary() {
+  const a=out?.answers[active];
+  const suffix=plan.op==='share'?'%':'';
+  $('pin').disabled=!a;
+  $('pin').textContent=pinned?'Replace pin':'Pin results';
+  $('unpin').hidden=!pinned;
+  $('currentLabel').textContent=a?(a.label||'(blank)')+' · '+(plan.op==='count'?'Count':plan.op+' '+sheet.columns[plan.metric]):'Selected result';
+  $('currentValue').textContent=a?display(a.result)+suffix:'—';
+  $('currentRows').textContent=a?a.rows.length+' contributing rows':'Run a calculation';
+  const same=pinned && a && pinned.key===planKey();
+  const previous=same?pinned.values.get(a.label):undefined;
+  const change=previous===undefined?null:a.result-previous;
+  $('delta').textContent=change===null?'—':(change>0?'+':'')+display(change)+(suffix?' pp':'');
+  $('baseline').textContent=!pinned?'Pin the results, then edit a cell.':
+    !same?'Comparison paused. Restore the pinned calculation.':
+    previous===undefined?'Group absent from pinned results.':'Pinned value '+display(previous)+suffix;
+}
+$('pin').onclick=()=>{
+  if(!out) return;
+  pinned={key:planKey(),values:new Map(out.answers.map(a=>[a.label,a.result]))};
+  summary();
+};
+$('unpin').onclick=()=>{pinned=null;summary();$('pin').focus();};
+function view(history) {
+  $('dataView').hidden=history;
+  $('changes').hidden=!history;
+  $('tableView').setAttribute('aria-pressed',String(!history));
+  $('editView').setAttribute('aria-pressed',String(history));
+  $('editView').textContent='Edit history ('+historyStack.length+')';
+  const records=$('records');
+  records.replaceChildren();
+  if(!history) return;
+  if(!historyStack.length) records.append(make('li','No edits yet. Choose a source cell to try a change.'));
+  for(const entry of historyStack.slice().reverse()) {
+    const {row,col,value,after}=entry;
+    const item=make('li',''), b=make('button',address(row,col));
+    b.onclick=()=>{only=false;grid();jump(row,col);};
+    item.append(b,make('del',value||'(empty)'),make('span','→'),make('ins',after||'(empty)'));
+    records.append(item);
+  }
+}
+$('tableView').onclick=()=>view(false);
+$('editView').onclick=()=>view(true);
 function message(text){ $('message').textContent=text; }
 function fail(err) {
   $('error').hidden=!err;
@@ -51,6 +99,7 @@ function select(row,col,focus) {
   }
 }
 function jump(row,col) {
+  view(false);
   const list=currentRows();
   const next=Math.floor(list.findIndex(r=>r.number===row)/pageSize);
   if (next<0) return;
@@ -107,6 +156,7 @@ function grid() {
 function measureColumn(){ return plan.op==='count'?Math.max(0,plan.group):plan.metric; }
 function showResult(index,focus=false) {
   active=index;
+  summary();
   const a=out.answers[active];
   page=Math.floor((a.rows[0]-2)/pageSize);
   only=false;
@@ -138,6 +188,7 @@ function showResult(index,focus=false) {
 function clearResults() {
   version++;
   out=null; hash=null; only=false; page=0;
+  summary();
   for(const id of ['results','coords','proof','caption','audit','sql','verified']) $(id).replaceChildren();
   for(const id of ['download','receipt','focus']) $(id).disabled=true;
 }
@@ -150,7 +201,7 @@ async function audit(id) {
   $('audit').textContent='Input and plan SHA-256 · '+hash;
   $('receipt').disabled=false;
 }
-function run(next,update=true) {
+function run(next,update=true,retainLabel) {
   clearResults();
   controlQuestion=null;
   fail();
@@ -180,7 +231,7 @@ function run(next,update=true) {
     $('sql').textContent=explain(sheet,plan);
     $('download').disabled=false;
     $('focus').disabled=false;
-    showResult(0);
+    showResult(Math.max(0,out.answers.findIndex(a=>a.label===retainLabel)));
     audit(version);
   } catch(e) {
     clearResults();
@@ -194,6 +245,8 @@ function openSheet(parsed,name) {
   sheet=parsed;
   numbers=measures(sheet);
   historyStack=[];
+  pinned=null;
+  view(false);
   selected={row:2,col:0};
   $('filename').textContent=name;
   const field=s=>sheet.columns.findIndex(c=>c.toLowerCase()===s);
@@ -210,13 +263,15 @@ function commit(undo) {
     try { cents(value); } catch(e){ fail(e); return; }
   }
   if(undo) value=historyStack.pop().value;
-  else historyStack.push({row,col,value:cells[col]});
+  else historyStack.push({row,col,value:cells[col],after:value});
   cells[col]=value;
   numbers=measures(sheet);
   const updated={...plan};
   const dropped=plan.where>=0 && !sheet.rows.some(r=>r.cells[plan.where]===plan.value);
   if(dropped) {updated.where=-1;updated.value='';}
-  run(()=>updated,plan.limit===100);
+  const label=out?.answers[active]?.label;
+  run(()=>updated,plan.limit===100,label);
+  view(!$('changes').hidden);
   if(dropped) message('The filter value was removed. All rows shown.');
 }
 function download(text,name,type) {
@@ -241,7 +296,7 @@ for(const id of ['op','metric','group','where','equal']) $(id).onchange=()=>{
 $('undo').onclick=()=>commit(true);
 $('apply').onclick=()=>commit(false);
 $('edit').onkeydown=e=>{if(e.key==='Enter')commit(false);};
-$('focus').onclick=()=>{only=!only;page=0;grid();};
+$('focus').onclick=()=>{view(false);only=!only;page=0;grid();};
 $('prev').onclick=()=>{page--;grid();};
 $('next').onclick=()=>{page++;grid();};
 $('body').onkeydown=e=>{

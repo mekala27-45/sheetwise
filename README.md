@@ -16,6 +16,12 @@ and counts without keeping the data.
 
 The [browser workbook](workbook/README.md) runs a bounded set of questions locally in JavaScript. It shows equivalent SQL for inspection. The Python interface below runs DuckDB.
 
+## Compare an edit
+
+Choose a region and select **Pin results**. Open a contributing cell and increase its revenue by 10. The selected group stays in view even if its rank changes. The comparison shows the change from its pinned value. For a share, the change is in percentage points.
+
+Use **Edit history** to revisit a cell or **Undo edit** to back out the most recent change. The pin covers only the displayed groups. Changing the calculation, grouping, filter or result limit pauses comparison. Opening another sheet clears both the pin and history. They stay in browser memory and are excluded from exports.
+
 ## What it does
 
 - CSV and TSV ingestion with type inference, null handling, duplicate
