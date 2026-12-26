@@ -3,28 +3,28 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Sheetwise | Trace a number</title><link rel="icon" href="data:,"><style>*{box-sizing:border-box}
-:root{--ink:#16352d;--green:#085c46;--line:#cad7cf;--wash:#f2f6f1;--mint:#d6f0d5;--highlight:#e7ffab;--mono:Consolas,'Courier New',monospace}
+:root{--ink:#252041;--accent:#5140ab;--line:#dcd9e9;--wash:#f6f5fb;--mint:#eeeaff;--highlight:#ffe0c6;--mono:Consolas,'Courier New',monospace}
 body{margin:0;color:var(--ink);font:14px 'Segoe UI',Arial,sans-serif;background:var(--wash)}
 header,h1,.tools,#ask,.controls,.line,.rail,.foot,.exports,.bottom{display:flex;align-items:center;gap:8px}
-header{background:#073e31;color:white;padding:14px 2.4%;gap:25px}
+header{background:#262049;color:white;padding:14px 2.4%;gap:25px}
 h1,h2,h3,p{margin:0}
 h1{font-size:24px;letter-spacing:-1px;gap:11px}
 h2{font-size:21px;letter-spacing:-.6px}h3{font-size:15px}
-#filename{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:1px solid #629085;padding-left:22px;color:#dcf5e4}
+#filename{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:1px solid #8e83bc;padding-left:22px;color:#eeeaff}
 .tools,#undo{margin-left:auto}
 button,select,input{font:inherit;color:inherit;min-width:0}
-button,select{cursor:pointer;min-height:38px;border:1px solid #afc5ba;background:white;padding:6px 12px;border-radius:4px;font-weight:600}
+button,select{cursor:pointer;min-height:38px;border:1px solid #cec9e1;background:white;padding:6px 12px;border-radius:4px;font-weight:600}
 button:disabled,select:disabled{opacity:.54;cursor:default}
-button:enabled:hover{background:#e1f7db;color:#073e31}
+button:enabled:hover{background:#f0edff;color:#262049}
 button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,.grid:focus-visible{outline:3px solid #dd622b;outline-offset:-2px}
-header button{background:transparent;border-color:#668a78}
-#open{background:#beff6a;border-color:#beff6a;color:#153826}
+header button{background:transparent;border-color:#867cb3}
+#open{background:#ffc9a1;border-color:#ffc9a1;color:#332658}
 main{width:95.2%;margin:18px auto 0}
-#ask{background:white;border:1px solid #7b9b8e;border-radius:5px;padding:5px}
-#ask b{font:italic bold 22px Georgia;color:var(--green);padding:0 15px 0 10px;border-right:1px solid var(--line)}
+#ask{background:white;border:1px solid #c0b8dc;border-radius:5px;padding:5px}
+#ask b{font:italic bold 22px Georgia;color:var(--accent);padding:0 15px 0 10px;border-right:1px solid var(--line)}
 #query,#edit{border:0;flex:1;padding:10px;font-size:16px}
 #query{font-family:var(--mono)}
-.primary{background:var(--green);color:white;border-color:var(--green);min-height:42px}
+.primary{background:var(--accent);color:white;border-color:var(--accent);min-height:42px}
 .controls{gap:14px;padding:12px 0 15px;align-items:end;flex-wrap:wrap}
 .controls label{display:grid;gap:4px;min-width:0;font-size:12px;font-weight:600}
 select{font-size:14px;width:clamp(105px,11vw,176px);text-overflow:ellipsis}
@@ -33,19 +33,19 @@ select{font-size:14px;width:clamp(105px,11vw,176px);text-overflow:ellipsis}
 .workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(335px,28%);align-items:start;background:white;border:1px solid var(--line)}
 .source{min-width:0;border-right:1px solid var(--line)}
 .line{padding:5px;border-bottom:1px solid var(--line)}
-#cell{min-width:68px;text-align:center;font:600 15px var(--mono);border-right:1px solid var(--line);color:var(--green)}
+#cell{min-width:68px;text-align:center;font:600 15px var(--mono);border-right:1px solid var(--line);color:var(--accent)}
 #edit{font:15px var(--mono);height:38px}
 .line button,.foot button,.trace button{font-size:13px;min-height:34px}
-.grid{overflow:auto;height:clamp(390px,calc(100vh - 350px),780px);scrollbar-color:#91ad9e #eff4ef}
+.grid{overflow:auto;height:clamp(390px,calc(100vh - 350px),780px);scrollbar-color:#a69dc7 #f4f2fa}
 table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
-th,td{white-space:nowrap;text-align:left;border-right:1px solid #dae3da;border-bottom:1px solid #dae3da;padding:0;max-width:220px}
-th{padding:8px;font-weight:550;background:#f1f5f1;overflow:hidden;text-overflow:ellipsis}
+th,td{white-space:nowrap;text-align:left;border-right:1px solid #e8e5f0;border-bottom:1px solid #e8e5f0;padding:0;max-width:220px}
+th{padding:8px;font-weight:550;background:#f7f6fc;overflow:hidden;text-overflow:ellipsis}
 thead{position:sticky;top:0;z-index:2}
-thead tr:first-child th,tbody th{font:12px var(--mono);text-align:center;color:#496054;background:#e6ede6}
+thead tr:first-child th,tbody th{font:12px var(--mono);text-align:center;color:#51486a;background:#efedf7}
 th:first-child{position:sticky;left:0;min-width:42px;z-index:1}
 td button{border:0;border-radius:0;background:transparent;width:100%;max-width:219px;min-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 10px;text-align:left;font-weight:400;min-height:34px}
 td.num button{text-align:right;font-family:var(--mono)}
-td button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--green)}
+td button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
 td.ref,th.ref{background:var(--mint)}
 td.term{background:var(--highlight);font-weight:bold}
 td.modified button{background-image:linear-gradient(225deg,#ce581e 0 6px,transparent 6px)}
@@ -53,25 +53,25 @@ td.modified button{background-image:linear-gradient(225deg,#ce581e 0 6px,transpa
 #prev{margin-left:auto}.foot button{font-size:19px;min-width:36px;padding:2px}
 aside{padding:20px;min-width:0}
 .rail,.bottom{justify-content:space-between}
-#verified{font-size:12px;color:var(--green);font-weight:700}
-#caption,#proof,details p,dialog p{color:#50645c;margin:10px 0;line-height:1.5;overflow-wrap:anywhere}
+#verified{font-size:12px;color:var(--accent);font-weight:700}
+#caption,#proof,details p,dialog p{color:#615c78;margin:10px 0;line-height:1.5;overflow-wrap:anywhere}
 #results{max-height:274px;overflow:auto;padding:2px 0}
 .result{display:flex;width:100%;position:relative;align-items:center;justify-content:space-between;gap:5px;text-align:left;font-size:14px;min-height:50px;border:0;border-bottom:1px solid var(--line);border-radius:0;overflow:hidden}
 .result b{font:600 16px var(--mono)}
 .result span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.result i{position:absolute;bottom:0;left:0;background:#78ac8a;height:4px}
-.result[aria-pressed=true]{background:var(--green);color:white}
-.result[aria-pressed=true] i{background:#bfff74}
+.result i{position:absolute;bottom:0;left:0;background:#a296e9;height:4px}
+.result[aria-pressed=true]{background:var(--accent);color:white}
+.result[aria-pressed=true] i{background:#ffbf93}
 .trace{padding:18px 0;border-bottom:1px solid var(--line)}
 #proof{font-size:13px}
 #coords{display:flex;flex-wrap:wrap;gap:5px;max-height:146px;overflow:auto}
-#coords button{background:var(--highlight);border:0;color:#25491d;font-family:var(--mono)}
+#coords button{background:var(--highlight);border:0;color:#502e22;font-family:var(--mono)}
 details{padding:14px 0;font-size:13px}summary{cursor:pointer;font-weight:600}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--wash);padding:10px}
 .exports{flex-wrap:wrap}.exports button{flex:auto;font-size:13px;padding:6px 7px}
-.bottom{padding:10px 0 20px;font-size:12px;color:#52645c}
-dialog{max-width:min(520px,95vw);border:1px solid var(--line);border-top:6px solid var(--green);padding:24px;color:var(--ink)}
-dialog::backdrop{background:#14372c7a}
+.bottom{padding:10px 0 20px;font-size:12px;color:#584e70}
+dialog{max-width:min(520px,95vw);border:1px solid var(--line);border-top:6px solid var(--accent);padding:24px;color:var(--ink)}
+dialog::backdrop{background:#29244f7a}
 #examples{display:grid;gap:5px;margin:10px 0;text-align:left}#examples button{text-align:left}
 @media(max-width:980px){
   .controls{gap:8px}.divider{display:none}
@@ -101,9 +101,61 @@ dialog::backdrop{background:#14372c7a}
   #filename{padding-left:10px}
   h1{font-size:20px}
 }
+
+[hidden]{display:none!important}
+header{padding-block:12px}
+h1,h2{font-family:Georgia,serif;font-weight:500}
+h1{font-size:28px}
+#ask,.workspace,button,select{border-radius:8px}
+.workspace{border:0;gap:18px;background:none;grid-template-columns:minmax(300px,26%) minmax(0,1fr)}
+.source,aside{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 16px #34285608}
+aside{grid-row:1;grid-column:1}
+.snapshot{display:grid;align-items:center;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;gap:20px;
+padding:20px 24px;margin:0 0 18px;border:1px solid #d9d1ee;border-radius:14px;
+background:linear-gradient(110deg,#ece6ff 0%,#f2edff 54%,#fff0df)}
+.snapshot strong{display:block;font:500 clamp(26px,2.6vw,42px)/1.25 Georgia,serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;letter-spacing:-.03em}
+.snapshot span{color:#625779;font-size:13px;overflow-wrap:anywhere}
+.kicker{letter-spacing:.09em;font:600 11px/1.5 var(--mono);text-transform:uppercase;color:#50467d;overflow-wrap:anywhere}
+.compareBox{border-left:1px solid #c9bfe5;padding-left:24px}
+.compareActions{display:flex;gap:6px;flex-wrap:wrap}
+#pin{background:var(--ink);color:white;border-color:var(--ink)}
+#pin:enabled:hover{background:var(--accent)}
+.views{display:flex;border-bottom:1px solid var(--line);gap:12px;padding:5px 12px 0}
+.views button{border:0;border-bottom:3px solid transparent;border-radius:0;font-size:13px;background:none;padding:10px 6px;color:#655d80}
+.views button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#changes{padding:22px}
+#changes p{margin-top:10px;color:#645e7b}
+#records{list-style:none;padding:0;max-height:470px;overflow:auto}
+#records li{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line);font:14px var(--mono);overflow-wrap:anywhere}
+#records del{color:#874a37}
+#records ins{color:#46388e;text-decoration:none;font-weight:bold}
+#records button{color:var(--accent)}
+.result{margin-bottom:5px;border-radius:8px;background:#f6f5fb}
+#results .result[aria-pressed=true]{background:var(--accent);color:white}
+.result b{overflow-wrap:anywhere}
+#filename{max-width:36vw}
+#edit{min-width:0}
+.grid{height:clamp(380px,57vh,720px)}
+@media(max-width:940px){
+  .workspace{display:flex;flex-direction:column;gap:12px}
+  .source,aside{width:100%}
+  aside{order:-1}
+  .snapshot{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:14px}
+  .compareBox{padding-left:12px}
+  .compareActions{grid-column:1/-1}
+  .compareActions button{flex:1}
+}
+@media(max-width:520px){
+  #ask{gap:3px}
+  .views{gap:4px}
+  .snapshot strong{font-size:24px}
+  .snapshot span{font-size:12px}
+  #filename{max-width:45vw}
+  .bottom{overflow-wrap:anywhere}
+}
 </style></head>
 <body>
-<header><h1><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="M1 1H35V35H1Z" fill="#beff6a"/><path d="M9 1V35M21 1V35M1 12H35M1 24H35" stroke="#083e31" stroke-width="2"/><path d="M22 13H34V23H22Z" fill="white"/></svg>Sheetwise</h1>
+<header><h1><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="M1 1H35V35H1Z" fill="#f8c09a"/><path d="M9 1V35M21 1V35M1 12H35M1 24H35" stroke="#332767" stroke-width="2"/><path d="M22 13H34V23H22Z" fill="white"/></svg>Sheetwise</h1>
 <span id="filename"></span><div class="tools"><button id="help">Help</button><button id="reset">Example</button><button id="open">Open CSV</button><input type="file" id="file" accept=".csv,.tsv" hidden></div></header>
 <main>
 <form id="ask"><b aria-hidden="true">ƒx</b><input id="query" aria-label="Question about the sheet" maxlength="180" autocomplete="off" placeholder="Ask a question or use the column controls"><button class="primary">Calculate ↵</button></form>
@@ -114,14 +166,23 @@ dialog::backdrop{background:#14372c7a}
 <button id="undo" disabled>↶ Undo edit</button>
 </div>
 <p id="error" role="alert" hidden></p>
+<section class="snapshot" aria-label="Calculation comparison">
+  <div class="summary"><div class="kicker" id="currentLabel"></div><strong id="currentValue"></strong><span id="currentRows"></span></div>
+  <div class="compareBox"><div class="kicker">Change since pin</div><strong id="delta"></strong><span id="baseline" aria-live="polite"></span></div>
+  <div class="compareActions"><button id="pin">Pin results</button><button id="unpin" hidden>Clear pin</button></div>
+</section>
 <div class="workspace">
 <section class="source" aria-label="Workbook">
+  <div class="views" role="group" aria-label="Workbook view"><button id="tableView" aria-pressed="true">Source data</button><button id="editView" aria-pressed="false">Edit history</button></div>
+  <div id="changes" hidden><h2>Edits in this session</h2><p>Undo removes the latest edit. Select an address to inspect the current cell.</p><ol id="records"></ol></div>
+  <div id="dataView">
   <div class="line"><strong id="cell"></strong><input aria-label="Selected cell value" id="edit" maxlength="4096"><button id="apply">Apply edit</button></div>
   <div class="grid" id="grid" tabindex="0" role="region" aria-label="Source spreadsheet">
     <table><thead id="columns"></thead><tbody id="body"></tbody></table>
   </div>
   <div class="foot"><span id="size"></span><button id="prev" aria-label="Previous page">‹</button>
     <span id="page"></span><button id="next" aria-label="Next page">›</button></div>
+</div>
 </section>
 <aside aria-label="Results"><div class="rail"><h2>Results</h2><span id="verified" role="status"></span></div>
 <p id="caption"></p>
@@ -136,6 +197,7 @@ dialog::backdrop{background:#14372c7a}
 </main>
 <dialog id="guide"><h2>Trace a number</h2>
 <p>Choose a result to highlight its source rows. Select a cell address to jump to the value. Use arrow keys to move in the sheet, Enter to edit and Escape to return to the result.</p>
+<p>Pin results to compare each displayed group after an edit. The comparison pauses when you change the calculation or filter. Opening another sheet clears the pin and edit history.</p>
 <p>Use Apply edit to recalculate in memory. Your original file stays unchanged. Undo restores the last edit. Results CSV and Audit JSON export the current analysis.</p>
 <h3>Try these on the example</h3><div id="examples"></div>
 <p>For a custom sheet, use the column controls. Numeric columns require signed decimals with at most nine digits before the decimal point and two after. Blank or mixed columns remain available for grouping and counts. Shares require positive totals and nonnegative entries.</p>
@@ -337,6 +399,54 @@ const address=(row,col)=>letter(col)+row;
 const pageSize=40;
 let sheet,plan,out,numbers,active,selected,page,only,hash,historyStack=[],loading=0,version=0;
 let controlQuestion=null;
+let pinned=null;
+function planKey() {
+  const {op,metric,group,where,value,limit}=plan;
+  return JSON.stringify([op,op==='count'?null:metric,group,where,where<0?null:value,limit]);
+}
+function summary() {
+  const a=out?.answers[active];
+  const suffix=plan.op==='share'?'%':'';
+  $('pin').disabled=!a;
+  $('pin').textContent=pinned?'Replace pin':'Pin results';
+  $('unpin').hidden=!pinned;
+  $('currentLabel').textContent=a?(a.label||'(blank)')+' · '+(plan.op==='count'?'Count':plan.op+' '+sheet.columns[plan.metric]):'Selected result';
+  $('currentValue').textContent=a?display(a.result)+suffix:'—';
+  $('currentRows').textContent=a?a.rows.length+' contributing rows':'Run a calculation';
+  const same=pinned && a && pinned.key===planKey();
+  const previous=same?pinned.values.get(a.label):undefined;
+  const change=previous===undefined?null:a.result-previous;
+  $('delta').textContent=change===null?'—':(change>0?'+':'')+display(change)+(suffix?' pp':'');
+  $('baseline').textContent=!pinned?'Pin the results, then edit a cell.':
+    !same?'Comparison paused. Restore the pinned calculation.':
+    previous===undefined?'Group absent from pinned results.':'Pinned value '+display(previous)+suffix;
+}
+$('pin').onclick=()=>{
+  if(!out) return;
+  pinned={key:planKey(),values:new Map(out.answers.map(a=>[a.label,a.result]))};
+  summary();
+};
+$('unpin').onclick=()=>{pinned=null;summary();$('pin').focus();};
+function view(history) {
+  $('dataView').hidden=history;
+  $('changes').hidden=!history;
+  $('tableView').setAttribute('aria-pressed',String(!history));
+  $('editView').setAttribute('aria-pressed',String(history));
+  $('editView').textContent='Edit history ('+historyStack.length+')';
+  const records=$('records');
+  records.replaceChildren();
+  if(!history) return;
+  if(!historyStack.length) records.append(make('li','No edits yet. Choose a source cell to try a change.'));
+  for(const entry of historyStack.slice().reverse()) {
+    const {row,col,value,after}=entry;
+    const item=make('li',''), b=make('button',address(row,col));
+    b.onclick=()=>{only=false;grid();jump(row,col);};
+    item.append(b,make('del',value||'(empty)'),make('span','→'),make('ins',after||'(empty)'));
+    records.append(item);
+  }
+}
+$('tableView').onclick=()=>view(false);
+$('editView').onclick=()=>view(true);
 function message(text){ $('message').textContent=text; }
 function fail(err) {
   $('error').hidden=!err;
@@ -383,6 +493,7 @@ function select(row,col,focus) {
   }
 }
 function jump(row,col) {
+  view(false);
   const list=currentRows();
   const next=Math.floor(list.findIndex(r=>r.number===row)/pageSize);
   if (next<0) return;
@@ -439,6 +550,7 @@ function grid() {
 function measureColumn(){ return plan.op==='count'?Math.max(0,plan.group):plan.metric; }
 function showResult(index,focus=false) {
   active=index;
+  summary();
   const a=out.answers[active];
   page=Math.floor((a.rows[0]-2)/pageSize);
   only=false;
@@ -470,6 +582,7 @@ function showResult(index,focus=false) {
 function clearResults() {
   version++;
   out=null; hash=null; only=false; page=0;
+  summary();
   for(const id of ['results','coords','proof','caption','audit','sql','verified']) $(id).replaceChildren();
   for(const id of ['download','receipt','focus']) $(id).disabled=true;
 }
@@ -482,7 +595,7 @@ async function audit(id) {
   $('audit').textContent='Input and plan SHA-256 · '+hash;
   $('receipt').disabled=false;
 }
-function run(next,update=true) {
+function run(next,update=true,retainLabel) {
   clearResults();
   controlQuestion=null;
   fail();
@@ -512,7 +625,7 @@ function run(next,update=true) {
     $('sql').textContent=explain(sheet,plan);
     $('download').disabled=false;
     $('focus').disabled=false;
-    showResult(0);
+    showResult(Math.max(0,out.answers.findIndex(a=>a.label===retainLabel)));
     audit(version);
   } catch(e) {
     clearResults();
@@ -526,6 +639,8 @@ function openSheet(parsed,name) {
   sheet=parsed;
   numbers=measures(sheet);
   historyStack=[];
+  pinned=null;
+  view(false);
   selected={row:2,col:0};
   $('filename').textContent=name;
   const field=s=>sheet.columns.findIndex(c=>c.toLowerCase()===s);
@@ -542,13 +657,15 @@ function commit(undo) {
     try { cents(value); } catch(e){ fail(e); return; }
   }
   if(undo) value=historyStack.pop().value;
-  else historyStack.push({row,col,value:cells[col]});
+  else historyStack.push({row,col,value:cells[col],after:value});
   cells[col]=value;
   numbers=measures(sheet);
   const updated={...plan};
   const dropped=plan.where>=0 && !sheet.rows.some(r=>r.cells[plan.where]===plan.value);
   if(dropped) {updated.where=-1;updated.value='';}
-  run(()=>updated,plan.limit===100);
+  const label=out?.answers[active]?.label;
+  run(()=>updated,plan.limit===100,label);
+  view(!$('changes').hidden);
   if(dropped) message('The filter value was removed. All rows shown.');
 }
 function download(text,name,type) {
@@ -573,7 +690,7 @@ for(const id of ['op','metric','group','where','equal']) $(id).onchange=()=>{
 $('undo').onclick=()=>commit(true);
 $('apply').onclick=()=>commit(false);
 $('edit').onkeydown=e=>{if(e.key==='Enter')commit(false);};
-$('focus').onclick=()=>{only=!only;page=0;grid();};
+$('focus').onclick=()=>{view(false);only=!only;page=0;grid();};
 $('prev').onclick=()=>{page--;grid();};
 $('next').onclick=()=>{page++;grid();};
 $('body').onkeydown=e=>{
